@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-THON 1.0 · Certificate Generator v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo-row">
+      <div class="logo-dot"></div>
+      <span class="logo-text">AI-THON<span class="logo-accent">1.0</span></span>
+      <span class="logo-tag">CERTIFICATE GENERATOR</span>
+    </div>
+    <div class="topbar-right">
+      <div class="gmail-status-pill" id="gmail-pill" onclick="toggleGmailPanel()">
+        <span id="gmail-dot" class="gdot gdot-off"></span>
+        <span id="gmail-label">Gmail: Not Connected</span>
+      </div>
+      <span class="copyright-top">© UMK 2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="page">
+
+  <!-- LEFT RAIL -->
+  <nav class="rail">
+    <button class="rail-btn active" data-panel="panel-template" onclick="switchPanel(this)">
+      <span class="rail-icon">🖼</span><span class="rail-label">Template</span>
+    </button>
+    <button class="rail-btn" data-panel="panel-excel" onclick="switchPanel(this)">
+      <span class="rail-icon">📊</span><span class="rail-label">Excel</span>
+      <span class="rail-badge hidden" id="rb-excel">0</span>
+    </button>
+    <button class="rail-btn" data-panel="panel-preview" onclick="switchPanel(this)">
+      <span class="rail-icon">👁</span><span class="rail-label">Preview</span>
+    </button>
+    <button class="rail-btn" data-panel="panel-send" onclick="switchPanel(this)">
+      <span class="rail-icon">🚀</span><span class="rail-label">Generate</span>
+    </button>
+    <div class="rail-divider"></div>
+    <button class="rail-btn" data-panel="panel-gmail" onclick="switchPanel(this)">
+      <span class="rail-icon">📧</span><span class="rail-label">Gmail</span>
+    </button>
+    <button class="rail-btn" data-panel="panel-help" onclick="switchPanel(this)">
+      <span class="rail-icon">❓</span><span class="rail-label">Help</span>
+    </button>
+  </nav>
+
+  <!-- PANELS -->
+  <main class="panels">
+
+    <!-- ══ PANEL: Template ════════════════════ -->
+    <div class="panel active" id="panel-template">
+      <div class="panel-header">
+        <h2>Upload Certificate Template</h2>
+        <p>Upload the certificate image (PNG/JPG). The app will automatically replace "Achievement" → "Participation" and fix the text.</p>
+      </div>
+
+      <div class="drop-zone" id="tpl-zone">
+        <input type="file" id="tpl-file" accept=".png,.jpg,.jpeg,.pdf" hidden>
+        <div class="dz-icon">🖼</div>
+        <div class="dz-title">Drop your certificate image or PDF here</div>
+        <div class="dz-sub">or <span class="link" onclick="$('tpl-file').click()">browse files</span> · PNG / JPG / PDF · Max 16MB</div>
+      </div>
+
+      <div id="tpl-status" class="status-bar hidden"></div>
+
+      <!-- Template preview thumbnail -->
+      <div id="tpl-thumb-wrap" class="hidden">
+        <div class="section-label">Template Preview</div>
+        <img id="tpl-thumb" src="" class="tpl-thumb" alt="Template">
+        <div class="hint">✅ This template will have "Certificate of Participation" and correct text auto-applied to every certificate.</div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: Excel ══════════════════════ -->
+    <div class="panel" id="panel-excel">
+      <div class="panel-header">
+        <h2>Upload Participant Excel / CSV</h2>
+        <p>Your file must have a <strong>Name</strong> column. <strong>Email</strong> column is optional (needed only for sending emails).</p>
+      </div>
+
+      <div class="drop-zone" id="xlsx-zone">
+        <input type="file" id="xlsx-file" accept=".xlsx,.xls,.csv" hidden>
+        <div class="dz-icon">📋</div>
+        <div class="dz-title">Drop Excel or CSV here</div>
+        <div class="dz-sub">or <span class="link" onclick="$('xlsx-file').click()">browse files</span> · .xlsx · .xls · .csv</div>
+      </div>
+
+      <div id="xlsx-status" class="status-bar hidden"></div>
+
+      <!-- Table -->
+      <div id="table-wrap" class="hidden">
+        <div class="table-toolbar">
+          <span id="ptable-count" class="section-label"></span>
+          <button class="btn-xs btn-ghost" onclick="clearExcel()">✕ Clear</button>
+        </div>
+        <div class="table-scroll">
+          <table class="ptable">
+            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Status</th></tr></thead>
+            <tbody id="ptable-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sample format -->
+      <div class="info-card" style="margin-top:16px;">
+        <strong>📌 Required Excel Format:</strong>
+        <table class="sample-table">
+          <tr><th>Name</th><th>Email</th></tr>
+          <tr><td>Aarav Sharma</td><td>aarav@gmail.com</td></tr>
+          <tr><td>Priya Patel</td><td>priya@gmail.com</td></tr>
+        </table>
+        <span style="font-size:11px;color:var(--muted)">Email column optional if you only need ZIP download.</span>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: Preview ════════════════════ -->
+    <div class="panel" id="panel-preview">
+      <div class="panel-header">
+        <h2>Preview Certificate</h2>
+        <p>Test exactly how the name will appear before generating all certificates. Use the offset sliders to fine-tune position.</p>
+      </div>
+
+      <div class="preview-controls">
+        <div class="form-row">
+          <div class="form-group fg-flex">
+            <label>Name to Preview</label>
+            <input type="text" id="prev-name" class="inp" value="Aarav Sharma" placeholder="Type any name...">
+          </div>
+          <button class="btn btn-blue" onclick="doPreview()">⚡ Generate Preview</button>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-group">
+            <label>Horizontal Offset <span id="xoff-val">0</span>px</label>
+            <input type="range" id="x-offset" min="-200" max="200" value="0"
+                   oninput="$('xoff-val').textContent=this.value">
+          </div>
+          <div class="slider-group">
+            <label>Vertical Offset <span id="yoff-val">0</span>px</label>
+            <input type="range" id="y-offset" min="-150" max="150" value="0"
+                   oninput="$('yoff-val').textContent=this.value">
+          </div>
+        </div>
+      </div>
+
+      <div id="prev-loader" class="loader hidden">
+        <div class="spin"></div> Generating preview...
+      </div>
+
+      <div id="prev-result" class="hidden">
+        <div class="section-label" style="margin-bottom:10px;">Preview Result</div>
+        <img id="prev-img" src="" class="preview-img" alt="Preview">
+        <div class="preview-actions">
+          <a id="prev-dl" href="/api/preview-image" download="preview.png" class="btn btn-ghost btn-sm">⬇ Download Preview</a>
+          <button class="btn btn-outline btn-sm" onclick="doPreview()">🔄 Regenerate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: Generate & Send ════════════ -->
+    <div class="panel" id="panel-send">
+      <div class="panel-header">
+        <h2>Generate &amp; Export Certificates</h2>
+        <p>Generate all certificates at once and download as ZIP. Email sending via Gmail (optional).</p>
+      </div>
+
+      <!-- Summary bar -->
+      <div class="summary-bar">
+        <div class="sum-item">
+          <div class="sum-val" id="sum-template">❌</div>
+          <div class="sum-label">Template</div>
+        </div>
+        <div class="sum-arrow">→</div>
+        <div class="sum-item">
+          <div class="sum-val" id="sum-participants">0</div>
+          <div class="sum-label">Participants</div>
+        </div>
+        <div class="sum-arrow">→</div>
+        <div class="sum-item">
+          <div class="sum-val" id="sum-generated">0</div>
+          <div class="sum-label">Generated</div>
+        </div>
+      </div>
+
+      <!-- Offset (carry from preview) -->
+      <div class="offset-row">
+        <span class="section-label">Name Position Offset</span>
+        <span class="offset-chip">X: <strong id="send-xoff">0</strong>px</span>
+        <span class="offset-chip">Y: <strong id="send-yoff">0</strong>px</span>
+        <button class="btn-xs btn-ghost" onclick="switchPanel(document.querySelector('[data-panel=panel-preview]'))">✏ Adjust in Preview</button>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="action-grid">
+        <button class="action-card" onclick="doGenerateAll()">
+          <div class="ac-icon">📁</div>
+          <div class="ac-title">Generate All</div>
+          <div class="ac-sub">Create PNG for every participant<br>No email needed</div>
+        </button>
+        <button class="action-card action-card-email" onclick="doSendGmail()" id="btn-send-gmail">
+          <div class="ac-icon">📧</div>
+          <div class="ac-title">Generate + Email All</div>
+          <div class="ac-sub">Via Gmail API (free)<br>Connect Gmail first</div>
+        </button>
+        <button class="action-card action-card-zip" onclick="downloadZip()" id="btn-zip" disabled>
+          <div class="ac-icon">📦</div>
+          <div class="ac-title">Download ZIP</div>
+          <div class="ac-sub">All certificates in one file<br>No email, no service needed</div>
+        </button>
+      </div>
+
+      <!-- Progress -->
+      <div id="prog-wrap" class="hidden">
+        <div class="prog-header">
+          <span id="prog-label">Processing...</span>
+          <span id="prog-count">0 / 0</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+
+      <!-- Log -->
+      <div id="log-wrap" class="hidden">
+        <div class="log-header">
+          <span>Results</span>
+          <span id="log-summary"></span>
+        </div>
+        <div class="log-body" id="log-body"></div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: Gmail Setup ════════════════ -->
+    <div class="panel" id="panel-gmail">
+      <div class="panel-header">
+        <h2>Gmail API Setup</h2>
+        <p>Send emails for FREE using your own Gmail account via Google's official API. No SMTP, no paid services, no app passwords.</p>
+      </div>
+
+      <div id="gmail-connected-view" class="hidden">
+        <div class="connected-badge">
+          <span class="cbadge-icon">✅</span>
+          <div>
+            <div class="cbadge-title">Gmail Connected</div>
+            <div class="cbadge-sub">You can now send certificates via Gmail API</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="disconnectGmail()">Disconnect</button>
+        </div>
+        <div class="form-group" style="margin-top:16px;">
+          <label>Your Gmail Address (used as sender)</label>
+          <input type="email" id="gmail-sender" class="inp" placeholder="yourname@gmail.com">
+        </div>
+      </div>
+
+      <div id="gmail-disconnected-view">
+        <div class="steps-list">
+          <div class="setup-step">
+            <div class="ss-num">1</div>
+            <div class="ss-body">
+              <div class="ss-title">Create a Free Google Cloud Project</div>
+              <div class="ss-desc">Go to <a href="https://console.cloud.google.com" target="_blank" class="link">console.cloud.google.com</a> → Create Project (free, no credit card needed for Gmail API)</div>
+            </div>
+          </div>
+          <div class="setup-step">
+            <div class="ss-num">2</div>
+            <div class="ss-body">
+              <div class="ss-title">Enable Gmail API</div>
+              <div class="ss-desc">APIs & Services → Library → Search "Gmail API" → Enable</div>
+            </div>
+          </div>
+          <div class="setup-step">
+            <div class="ss-num">3</div>
+            <div class="ss-body">
+              <div class="ss-title">Create OAuth2 Credentials</div>
+              <div class="ss-desc">APIs & Services → Credentials → Create Credentials → OAuth 2.0 Client ID → Desktop App → Download JSON</div>
+            </div>
+          </div>
+          <div class="setup-step">
+            <div class="ss-num">4</div>
+            <div class="ss-body">
+              <div class="ss-title">Place credentials file in app folder</div>
+              <div class="ss-desc">Rename the downloaded JSON to <code>google_credentials.json</code> and place it next to <code>app.py</code></div>
+            </div>
+          </div>
+          <div class="setup-step">
+            <div class="ss-num">5</div>
+            <div class="ss-body">
+              <div class="ss-title">Connect Gmail</div>
+              <div class="ss-desc">Click the button below — a browser window opens, sign in with Google, grant permission. Done!</div>
+            </div>
+          </div>
+        </div>
+
+        <a href="/gmail/auth" class="btn btn-blue" style="margin-top:16px;text-decoration:none;">
+          🔗 Connect Gmail Account
+        </a>
+      </div>
+
+      <div class="info-card" style="margin-top:20px;">
+        <strong>💡 Why Gmail API instead of SMTP?</strong><br>
+        Gmail API uses secure OAuth2 — no SMTP host/port, no app passwords, no credentials stored in plain text. 
+        Your personal Gmail sends up to <strong>500 emails/day free</strong>. Google Workspace sends up to <strong>2000/day</strong>.
+      </div>
+    </div>
+
+    <!-- ══ PANEL: Help ════════════════════════ -->
+    <div class="panel" id="panel-help">
+      <div class="panel-header">
+        <h2>Quick Help</h2>
+        <p>Troubleshooting and usage guide.</p>
+      </div>
+
+      <div class="help-grid">
+        <div class="help-card">
+          <div class="hc-title">📁 Excel Format</div>
+          <div class="hc-body">
+            Column A: <code>Name</code><br>
+            Column B: <code>Email</code> (optional)<br>
+            Supports .xlsx, .xls, .csv<br>
+            No limit on number of rows
+          </div>
+        </div>
+        <div class="help-card">
+          <div class="hc-title">🖼 Template</div>
+          <div class="hc-body">
+            Upload any PNG/JPG<br>
+            "Achievement" → "Participation" auto-replaced<br>
+            "For Securing" line auto-replaced<br>
+            Name placed on the underline
+          </div>
+        </div>
+        <div class="help-card">
+          <div class="hc-title">🎯 Name Not Aligned?</div>
+          <div class="hc-body">
+            Go to <strong>Preview</strong> panel<br>
+            Use X/Y sliders to adjust position<br>
+            Changes apply to all certificates<br>
+            Preview updates instantly
+          </div>
+        </div>
+        <div class="help-card">
+          <div class="hc-title">📦 Download ZIP</div>
+          <div class="hc-body">
+            Click "Generate All" first<br>
+            Then click "Download ZIP"<br>
+            All PNGs in one archive<br>
+            Works offline, no email needed
+          </div>
+        </div>
+        <div class="help-card">
+          <div class="hc-title">📧 Gmail Sending</div>
+          <div class="hc-body">
+            Follow 5-step setup in Gmail panel<br>
+            Connect once, use forever<br>
+            Free: 500 emails/day (Gmail)<br>
+            No SMTP, no app password needed
+          </div>
+        </div>
+        <div class="help-card">
+          <div class="hc-title">🔤 Better Font</div>
+          <div class="hc-body">
+            Download <strong>OpenSans-Bold.ttf</strong><br>
+            from fonts.google.com<br>
+            Place in <code>fonts/</code> folder<br>
+            Restart app — auto-detected
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-top:16px;">
+        <strong>⚙ Generated certificates</strong> are saved in the <code>generated/</code> folder inside the app directory. 
+        Each file is named after the participant (e.g. <code>Aarav_Sharma.png</code>).
+        Old files are cleared each time you click "Generate All".
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <span>AI-THON 1.0 · Dept. of AI &amp; Data Science · AVCOE Sangamner</span>
+  <span class="footer-copy">© UMK · All Rights Reserved · 2026</span>
+</footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

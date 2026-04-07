@@ -1,0 +1,19 @@
+# AI-THON 1.0 Certificate Generator v2
+# © UMK · 2026
+# Install: pip install -r requirements.txt
+
+Flask==3.0.3
+Pillow==10.4.0
+pandas==2.2.2
+openpyxl==3.1.5
+Werkzeug==3.0.4
+
+# Optional: Gmail API (free email sending, no SMTP)
+# Uncomment the 3 lines below only if you want email sending:
+# google-auth==2.29.0
+# google-auth-oauthlib==1.2.0
+# google-api-python-client==2.127.0
+#
+# Note: Gmail OAuth requires a Google Cloud OAuth consent screen.
+# If the OAuth app is unverified, only developer/test users can connect.
+# For a public website, verify the app in Google Cloud Console or add users as test users.
