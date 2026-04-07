@@ -787,10 +787,10 @@ def gmail_disconnect():
 
 # ══════════════════════════════════════════════════
 if __name__ == '__main__':
-    host = os.environ.get('HOST', '0.0.0.0')
+    host = os.environ.get('HOST', 'localhost')
     port = int(os.environ.get('PORT', 5000))
     print()
     print('  AI-THON 1.0 Certificate Generator  |  © UMK 2026')
-    print(f'  Open -> http://{host}:{port}')
+    print(f'  Open -> http://localhost:{port}')
     print()
     app.run(debug=True, host=host, port=port)
