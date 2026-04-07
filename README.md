@@ -37,7 +37,23 @@ aithon_v2/
 
 ---
 
-## 📊 Excel Format
+## � Gmail Setup (Optional)
+
+To enable email sending:
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Create a new project or select existing
+3. Enable Gmail API
+4. Create OAuth 2.0 credentials (Web application)
+5. Download the JSON file and rename it to `google_credentials.json`
+6. Place it in the `aithon_v2/` folder
+7. Add your domain to authorized redirect URIs: `https://yourdomain.com/gmail/callback`
+
+**⚠️ Important:** Never commit `google_credentials.json` or `token.json` to GitHub!
+
+---
+
+## �📊 Excel Format
 
 | Name         | Email              |
 |--------------|--------------------|
